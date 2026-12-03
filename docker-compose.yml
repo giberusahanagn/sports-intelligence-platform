@@ -1,0 +1,3 @@
+﻿# Reserved for future local services.
+# No containers or database services are configured in this scaffold.
+services: {}

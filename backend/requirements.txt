@@ -1,0 +1,9 @@
+﻿fastapi
+uvicorn[standard]
+pydantic-settings
+pymongo
+SQLAlchemy
+alembic
+psycopg[binary]
+requests
+beautifulsoup4
