@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿# Khelpulse Sports Intelligence Platform
 
 Backend for collecting athletics data and records from official sources. It uses MongoDB for raw source data and PostgreSQL for future validated structured data. The initial directory importer is resumable; PostgreSQL tables are not created until the athlete model is defined.
@@ -73,3 +74,7 @@ python -m app.ingestion.sources.indian_athletics.athlete_directory --max-pages 2
 ```
 
 The previous crawl was stopped during the database rename. Its checkpoint and collected records were migrated, so running the command resumes after the last saved page. Use `--start-page 1` to restart from page one; records are upserted rather than duplicated. Increase the request pause with `--delay 3` if needed.
+=======
+# sports-intelligence-platform
+Sports Intelligence Platform - Athlete data collection, backend and frontend
+>>>>>>> d7fa13748ffeeca0e1f3cdcc12c8458cb11c052f
