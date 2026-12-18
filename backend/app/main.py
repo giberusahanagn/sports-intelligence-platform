@@ -1,9 +1,12 @@
-﻿import logging
+﻿
+import logging
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.endpoints.coaches import router as coaches_router
 from app.api.v1.endpoints.health import router as health_router
 from app.core.config import settings
 from app.db.connections import close_database_connections
@@ -31,10 +34,13 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Local development only
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(health_router)
-
-
-@app.get("/health", tags=["health"])
-async def health_check() -> dict[str, str]:
-    """Confirm that the API process is running."""
-    return {"status": "ok"}
+app.include_router(coaches_router)
