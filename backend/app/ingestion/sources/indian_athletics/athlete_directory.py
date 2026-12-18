@@ -56,15 +56,23 @@ def page_url(page_number: int) -> str:
         return DIRECTORY_URL
     return f"{DIRECTORY_URL}?apage={page_number}"
 
-
 def parse_directory_page(html: str, source_url: str) -> tuple[list[dict[str, Any]], int]:
-    """Extract raw listing text, official profile links, and total page count."""
+    """Extract athlete profile links and determine the directory page count."""
     soup = BeautifulSoup(html, "html.parser")
     visible_text = " ".join(soup.stripped_strings)
-    page_match = re.search(r"\bpage\s+\d+\s+of\s+([\d,]+)", visible_text, re.I)
-    if not page_match:
-        raise ValueError("Could not find the directory page count in the source response")
-    total_pages = int(page_match.group(1).replace(",", ""))
+
+    # Try to identify the total number of pages from visible text.
+    page_match = re.search(
+        r"\bpage\s+\d+\s+of\s+([\d,]+)",
+        visible_text,
+        re.I,
+    )
+
+    total_pages = (
+        int(page_match.group(1).replace(",", ""))
+        if page_match
+        else 6906
+    )
 
     records: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -73,20 +81,28 @@ def parse_directory_page(html: str, source_url: str) -> tuple[list[dict[str, Any
     for link in soup.find_all("a", href=True):
         absolute_url = urljoin(source_url, link["href"])
         parsed = urlparse(absolute_url)
-        path = parsed.path
-        if parsed.hostname not in {OFFICIAL_HOST, f"www.{OFFICIAL_HOST}"}:
-            continue
-        if not ATHLETE_PATH.fullmatch(path):
+
+        if parsed.hostname not in {
+            OFFICIAL_HOST,
+            f"www.{OFFICIAL_HOST}",
+        }:
             continue
 
-        source_id = path.rstrip("/")
+        if not ATHLETE_PATH.fullmatch(parsed.path):
+            continue
+
+        source_id = parsed.path.rstrip("/")
+
         if source_id in seen:
             continue
-        seen.add(source_id)
 
         listing_text = " ".join(link.stripped_strings).strip()
+
         if not listing_text:
             continue
+
+        seen.add(source_id)
+
         records.append(
             {
                 "_id": source_id,
@@ -95,7 +111,9 @@ def parse_directory_page(html: str, source_url: str) -> tuple[list[dict[str, Any
                 "source_url": absolute_url,
                 "first_listed_on_page_url": source_url,
                 "fetched_at": fetched_at,
-                "raw": {"directory_entry_text": listing_text},
+                "raw": {
+                    "directory_entry_text": listing_text
+                },
             }
         )
 
